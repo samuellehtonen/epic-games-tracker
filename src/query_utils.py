@@ -14,7 +14,7 @@ def get_query_str_for_achievements(
     if include_num_achievements:
         query_str += "totalAchievements "
     if include_achievement_details:
-        query_str += "achievementSets {isBase numProgressed numCompleted} achievements {achievement {rarity {percent}}}"
+        query_str += "achievementSets {isBase} achievements {achievement {rarity {percent}}}"
     query_str += "}} "
 
     return query_str

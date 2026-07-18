@@ -23,7 +23,11 @@ def list_base_achievement_sets(achievement_data):
 
 
 def sort_achievement_sets_by_num_players(achievement_sets):
-    return sorted(achievement_sets, key=lambda x: int(x['numProgressed']), reverse=True)
+    return sorted(
+        achievement_sets,
+        key=lambda x: int(x.get('numProgressed') or 0),
+        reverse=True,
+    )
 
 
 def get_main_achievement_set(achievement_data):
@@ -36,7 +40,11 @@ def get_main_achievement_set(achievement_data):
 
 
 def summarize_achievement(achievement_data):
-    achievement_summary = get_main_achievement_set(achievement_data)
-    achievement_summary['maxRarity'] = compute_max_unlock_percentage(achievement_data)
+    achievement_set = get_main_achievement_set(achievement_data)
+    achievement_summary = {
+        'numProgressed': achievement_set.get('numProgressed'),
+        'numCompleted': achievement_set.get('numCompleted'),
+        'maxRarity': compute_max_unlock_percentage(achievement_data),
+    }
 
     return achievement_summary
