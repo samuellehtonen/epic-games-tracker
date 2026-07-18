@@ -4,6 +4,7 @@ from src.json_utils import load_json_failsafe
 DATA_FOLDER_NAME = 'data'
 JSON_SUFFIX = 'json'
 SANDBOX_IDS_FNAME = f'{DATA_FOLDER_NAME}/sandbox_ids.{JSON_SUFFIX}'
+ACHIEVEMENT_SUPPORT_CHECKED_FNAME = f'{DATA_FOLDER_NAME}/achievement_support_checked.{JSON_SUFFIX}'
 PAGE_MAPPINGS_FNAME = f'{DATA_FOLDER_NAME}/page_mappings.{JSON_SUFFIX}'
 PAGE_SLUGS_FNAME = f'{DATA_FOLDER_NAME}/page_slugs.{JSON_SUFFIX}'
 DISCORD_WEBHOOK_FNAME = f'{DATA_FOLDER_NAME}/discord_webhook.{JSON_SUFFIX}'
@@ -11,6 +12,10 @@ DISCORD_WEBHOOK_FNAME = f'{DATA_FOLDER_NAME}/discord_webhook.{JSON_SUFFIX}'
 
 def load_tracked_page_mappings():
     return load_json_failsafe(SANDBOX_IDS_FNAME)
+
+
+def load_checked_achievement_support():
+    return load_json_failsafe(ACHIEVEMENT_SUPPORT_CHECKED_FNAME)
 
 
 def load_all_page_mappings():

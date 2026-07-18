@@ -14,7 +14,7 @@ from src.data_utils import (
 )
 from src.export_utils import write_markdown_files
 from src.fetch_utils import fetch_data_for_several_ids
-from src.json_utils import load_json, save_json
+from src.json_utils import load_json, load_json_failsafe, save_json
 from src.time_utils import get_fname_for_today
 
 
@@ -24,19 +24,32 @@ def main() -> None:
     output_fname = get_fname_for_today()
     Path(output_fname).parent.mkdir(parents=True, exist_ok=True)
 
-    requires_to_download_json = not Path(output_fname).exists()
-    requires_to_update_markdown = requires_to_download_json
+    sandbox_ids_dict = load_tracked_page_mappings()
+    sandbox_ids = list(sandbox_ids_dict.values())
+    data = load_json_failsafe(output_fname)
+    missing_sandbox_ids = [
+        sandbox_id
+        for sandbox_id in sandbox_ids
+        if sandbox_id not in data
+    ]
 
-    if requires_to_download_json:
+    if missing_sandbox_ids:
         print('Updating JSON.')
-        sandbox_ids_dict = load_tracked_page_mappings()
-        data = fetch_data_for_several_ids(sandbox_ids=sandbox_ids_dict.values())
+        data = fetch_data_for_several_ids(
+            sandbox_ids=sandbox_ids,
+            known_data=data,
+            checkpoint_fname=output_fname,
+        )
         save_json(data, output_fname, prettify=True, indent=2)
+        requires_to_update_markdown = True
     else:
-        data = load_json(output_fname)
+        print('Using cached JSON.')
+        if Path(output_fname).exists():
+            data = load_json(output_fname)
+        requires_to_update_markdown = False
 
     if requires_to_update_markdown:
-        print('Updating Markown.')
+        print('Updating Markdown.')
         data = populate_slugs(data)
         data = populate_rating_counts(data)
         data = hide_games_missing_a_stat(data)

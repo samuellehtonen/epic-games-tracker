@@ -1,8 +1,11 @@
 import backoff
 import cloudscraper
+import requests
 
 TIMEOUT_IN_SECONDS = 10
 GRAPHQL_API_URL = "https://store.epicgames.com/graphql"
+MAX_EXCEPTION_TRIES = 5
+MAX_BAD_RESPONSE_TRIES = 3
 
 
 def send_post_request_to_api(json_data, scraper: cloudscraper.CloudScraper | None = None, *, verbose=True):
@@ -12,7 +15,18 @@ def send_post_request_to_api(json_data, scraper: cloudscraper.CloudScraper | Non
     return to_data(r, verbose=verbose)
 
 
-@backoff.on_predicate(backoff.expo, lambda r: not r.ok, max_tries=3)
+@backoff.on_exception(
+    backoff.expo,
+    requests.exceptions.RequestException,
+    max_tries=MAX_EXCEPTION_TRIES,
+    jitter=backoff.full_jitter,
+)
+@backoff.on_predicate(
+    backoff.expo,
+    lambda r: not r.ok,
+    max_tries=MAX_BAD_RESPONSE_TRIES,
+    jitter=backoff.full_jitter,
+)
 def to_response(json_data, scraper: cloudscraper.CloudScraper | None = None):
     if scraper is None:
         scraper = cloudscraper.create_scraper()

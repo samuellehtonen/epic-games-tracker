@@ -1,3 +1,5 @@
+import cloudscraper
+
 from src.api import send_post_request_to_api
 from src.query_utils import get_query_str_for_ratings
 
@@ -12,9 +14,12 @@ def get_params_to_query_game_rating(sandbox_id):
     return params
 
 
-def to_game_rating(sandbox_id, verbose=True):
+def to_game_rating(sandbox_id, scraper: cloudscraper.CloudScraper | None = None, *, verbose=True):
+    if scraper is None:
+        scraper = cloudscraper.create_scraper()
+
     params = get_params_to_query_game_rating(sandbox_id)
-    data = send_post_request_to_api(params, verbose=verbose)
+    data = send_post_request_to_api(params, scraper=scraper, verbose=verbose)
     try:
         game_rating = data["data"]["RatingsPolls"]["getProductResult"]
     except (TypeError, KeyError):
